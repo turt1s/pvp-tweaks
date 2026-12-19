@@ -49,38 +49,49 @@ public abstract class OverlayRendererMixin {
         float restX = -halfW + half * 1.1F + 0.02F * d + TotemPop.offsetX * 0.01F * halfH;
         float restY = -halfH + half * 1.1F + 0.02F * d + TotemPop.offsetY * 0.01F * halfH;
 
-        float x = restX, y = restY, depthMul = 1.0F, scale = 1.0F, spin, tilt = 0.0F;
-        if (p < 0.2F) {                       // rise up out of the corner
-            float q = p / 0.2F;
-            float e = 1.0F - (1.0F - q) * (1.0F - q) * (1.0F - q);
-            y = MathHelper.lerp(e, -halfH - half * 1.5F, restY);
-            scale = 0.7F + 0.3F * e + 0.12F * MathHelper.sin(q * (float) Math.PI);
-            spin = 360.0F * e;
-        } else if (p < 0.55F) {               // hover
-            float q = (p - 0.2F) / 0.35F;
-            y = restY + 0.04F * d * MathHelper.sin(q * (float) Math.PI * 2.0F);
-            spin = 360.0F + 20.0F * MathHelper.sin(q * (float) Math.PI * 2.0F);
-            tilt = 6.0F * MathHelper.sin(q * (float) Math.PI * 3.0F);
-        } else {                              // fly away up and into the distance
-            float q = (p - 0.55F) / 0.45F;
-            float e = q * q;
-            x = restX + e * halfW * 0.7F;
-            y = restY + e * halfH * 1.9F;
-            depthMul = 1.0F + e * 7.0F;
-            spin = 360.0F + 900.0F * e;
-            tilt = -15.0F * e;
-        }
+        // Continuous, smooth curves (no sudden speed changes between phases):
+        // rise out of the corner with a small overshoot, bob gently, then accelerate
+        // up and out through the top-left corner of the screen.
+        float rise = easeOutBack(MathHelper.clamp(p / 0.24F, 0.0F, 1.0F));
+        float hoverQ = MathHelper.clamp((p - 0.24F) / 0.28F, 0.0F, 1.0F);
+        float flyQ = MathHelper.clamp((p - 0.52F) / 0.48F, 0.0F, 1.0F);
+        float fly = flyQ * flyQ * flyQ;           // starts at zero speed, then speeds up
+
+        float startY = -halfH - half * 1.6F;
+        float bob = 0.035F * d * (1.0F - MathHelper.cos(hoverQ * (float) Math.PI * 2.0F)) * 0.5F;
+        float topY = halfH + half * 2.0F;         // fully off the top edge
+
+        float y = MathHelper.lerp(rise, startY, restY) + bob + fly * (topY - restY);
+        float x = restX - fly * half * 0.9F;      // drifts toward the left edge as it leaves
+        float depthMul = 1.0F + fly * 0.6F;       // slight recede, keeps most of its size
+        float scale = MathHelper.lerp(MathHelper.clamp(rise, 0.0F, 1.2F), 0.55F, 1.0F);
+
+        // spin: fast burst on entry, slow drift while hovering, speeds up when flying off
+        float entry = 1.0F - (float) Math.pow(1.0F - MathHelper.clamp(p / 0.32F, 0.0F, 1.0F), 3);
+        float spin = 540.0F * entry + 40.0F * p + 600.0F * fly;
+        // lean into the motion: tilt left as it rises, small wobble while hovering
+        float tilt = 8.0F * (1.0F - rise) * (rise > 0 ? 1 : 0)
+                + 4.0F * MathHelper.sin(hoverQ * (float) Math.PI * 2.0F)
+                + 14.0F * MathHelper.sin(flyQ * (float) Math.PI * 0.5F);
+        float pitch = -10.0F * fly;
 
         matrices.push();
         // multiplying x, y and z together keeps the screen position but moves it further away
         matrices.translate(x * depthMul, y * depthMul, -d * depthMul);
         matrices.scale(0.8F * scale, 0.8F * scale, 0.8F * scale);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(spin));
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(tilt));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(spin));
         this.client.gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_3D);
         ItemRenderState state = new ItemRenderState();
         this.client.getItemModelManager().clearAndUpdate(state, this.floatingItem, ItemDisplayContext.FIXED, this.client.world, null, 0);
         state.render(matrices, queue, 15728880, OverlayTexture.DEFAULT_UV, 0);
         matrices.pop();
+    }
+
+    private static float easeOutBack(float t) {
+        float c1 = 1.4F, c3 = c1 + 1.0F;
+        float u = t - 1.0F;
+        return 1.0F + c3 * u * u * u + c1 * u * u;
     }
 }
