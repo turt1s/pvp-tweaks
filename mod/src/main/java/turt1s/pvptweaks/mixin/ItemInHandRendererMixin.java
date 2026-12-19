@@ -32,26 +32,33 @@ public abstract class ItemInHandRendererMixin {
 		if (player == null) return;
 
 		ItemStack held = player.getMainHandItem();
-		float p = player.getItemSwapScale(1.0F);
+		int swapTicker = ((LivingEntityAccessor) player).pvptweaks$getItemSwapTicker();
 
-		// Pulling out a different item starts "pull-out" mode; an attack (charge reset without a swap) ends it,
-		// so swings and the dip after a hit stay exactly vanilla.
-		// Note: this runs before the player's own tick, so the game resets the swap timer one tick AFTER we
-		// see the new item. Charge drops within that short window belong to the swap, not to an attack.
+		// Pulling out a different item starts "pull-out" mode. Swinging at the air resets the swap timer
+		// without changing item, which ends it, so swings and the dip after them stay exactly vanilla.
+		// Hitting something doesn't touch the swap timer, and vanilla doesn't dip for it either.
+		// The game resets the timer one tick AFTER we see the new item, so ignore resets in that window.
 		if (CooldownAnim.ticksSinceSwap < 100) CooldownAnim.ticksSinceSwap++;
 		if (!ItemStack.isSameItem(held, CooldownAnim.lastHeld)) {
 			CooldownAnim.pullingOut = true;
 			CooldownAnim.ticksSinceSwap = 0;
 			CooldownAnim.readyTicks = 100;
-		} else if (p < CooldownAnim.lastSwapScale && CooldownAnim.ticksSinceSwap > 2) {
+			CooldownAnim.riseProgress = 0.0F;
+			CooldownAnim.bumped = false;
+		} else if (swapTicker < CooldownAnim.lastSwapTicker && CooldownAnim.ticksSinceSwap > 2) {
 			CooldownAnim.pullingOut = false;
 			CooldownAnim.readyTicks = 100;
 		}
 		CooldownAnim.lastHeld = held;
-		CooldownAnim.lastSwapScale = p;
+		CooldownAnim.lastSwapTicker = swapTicker;
 
-		if (CooldownAnim.pullingOut && p >= 1.0F && CooldownAnim.ticksSinceSwap > 2) {
-			CooldownAnim.pullingOut = false;
+		// Charge worked out from the held item itself, not the (server-delayed) attack-speed attribute.
+		float p = CooldownAnim.ticksSinceSwap <= 2 && CooldownAnim.pullingOut ? 0.0F
+				: Mth.clamp(swapTicker / CooldownAnim.delayFor(player, held), 0.0F, 1.0F);
+		if (CooldownAnim.pullingOut) CooldownAnim.riseProgress = Math.max(CooldownAnim.riseProgress, p);
+
+		if (CooldownAnim.pullingOut && !CooldownAnim.bumped && CooldownAnim.riseProgress >= 1.0F) {
+			CooldownAnim.bumped = true;
 			CooldownAnim.readyTicks = 0;
 		} else if (CooldownAnim.readyTicks < 100) {
 			CooldownAnim.readyTicks++;
@@ -60,7 +67,9 @@ public abstract class ItemInHandRendererMixin {
 		if (CooldownAnim.style != CooldownAnim.Style.RISE || !CooldownAnim.pullingOut || player.isHandsBusy()) return;
 		if (this.mainHandItem != held || !CooldownAnim.isSlowWeapon(player, held)) return;
 
-		float target = RISE_START + (1.0F - RISE_START) * p;
+		// Stays in control after the weapon is fully up (target 1 = same as vanilla when charged), so a late
+		// attack-speed update from the server can't make vanilla drop the weapon back down.
+		float target = RISE_START + (1.0F - RISE_START) * CooldownAnim.riseProgress;
 		this.mainHandHeight = this.oMainHandHeight + Mth.clamp(target - this.oMainHandHeight, -0.4F, 0.4F);
 	}
 
