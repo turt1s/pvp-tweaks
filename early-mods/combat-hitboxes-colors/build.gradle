@@ -1,7 +1,7 @@
 plugins {
     id 'fabric-loom' version '1.14-SNAPSHOT'
 }
-version = '1.0.10+colors.2'
+version = '1.0.10+colors.3'
 group = 'me.sootysplash'
 base { archivesName = 'combat-hitbox' }
 dependencies {

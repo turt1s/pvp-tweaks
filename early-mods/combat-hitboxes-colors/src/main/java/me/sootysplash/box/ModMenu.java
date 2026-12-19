@@ -89,6 +89,12 @@ public class ModMenu implements ModMenuApi {
                     .setSaveConsumer(newValue -> config.hideFireworks = newValue)
                     .build());
 
+            behavior.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Hide Entities Attached To You"), config.hideAttachedToSelf)
+                    .setDefaultValue(true)
+                    .setTooltip(Component.nullToEmpty("Skip hitboxes of entities riding you or sitting exactly where you are (server tricks that show up as a flickering line)"))
+                    .setSaveConsumer(newValue -> config.hideAttachedToSelf = newValue)
+                    .build());
+
             behavior.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Skip Items"), config.hideItems)
                     .setDefaultValue(false)
                     .setTooltip(Component.nullToEmpty("Skips rendering hitboxes for dropped items"))

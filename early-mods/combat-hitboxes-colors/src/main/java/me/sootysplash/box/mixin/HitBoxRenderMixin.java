@@ -45,6 +45,9 @@ public abstract class HitBoxRenderMixin {
             return;
         }
 
+        if (config.hideAttachedToSelf && isAttachedToSelf(entity, tickProgress)) {
+            return;
+        }
         if (config.entityColorsEnabled && config.onlyListedEntities && !EntityColors.isListed(entity, config)) {
             return;
         }
@@ -66,6 +69,17 @@ public abstract class HitBoxRenderMixin {
                 config.lineLookDir,
                 config.outlineEnabled,
                 config.outlineMultiplier);
+    }
+
+    @Unique
+    private static boolean isAttachedToSelf(Entity entity, float tickProgress) {
+        Entity self = Main.mc.getCameraEntity();
+        if (self == null || entity == self) return false;
+        if (entity.getRootVehicle() == self || self.getRootVehicle() == entity.getRootVehicle() && entity.isPassenger()) return true;
+        Vec3 a = entity.getPosition(tickProgress);
+        Vec3 b = self.getPosition(tickProgress);
+        double dx = a.x - b.x, dz = a.z - b.z;
+        return dx * dx + dz * dz < 0.25 * 0.25 && Math.abs(a.y - b.y) < 2.0;
     }
 
     @Unique

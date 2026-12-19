@@ -41,6 +41,9 @@ public class Config {
     public int outlineColor = Color.BLACK.getRGB();
     public float outlineMultiplier = 2;
 
+    // Hide entities glued to the local player, e.g. server-side passengers (added)
+    public boolean hideAttachedToSelf = true;
+
     // Per-entity colours (added)
     public boolean entityColorsEnabled = true;
     public boolean onlyListedEntities = false;
