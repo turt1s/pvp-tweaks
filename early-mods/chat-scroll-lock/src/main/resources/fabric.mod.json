@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "chatscrolllock",
+  "version": "${version}",
+  "name": "Chat Scroll Lock",
+  "description": "Keeps chat where you scrolled it when new messages arrive, instead of snapping to the newest message.",
+  "authors": ["turt1s"],
+  "environment": "client",
+  "mixins": ["chatscrolllock.mixins.json"],
+  "depends": { "fabricloader": ">=0.16", "minecraft": "~1.21.11" }
+}
