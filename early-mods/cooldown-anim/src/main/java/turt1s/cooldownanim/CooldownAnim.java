@@ -1,14 +1,20 @@
 package turt1s.cooldownanim;
 
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public final class CooldownAnim {
-	/** "rise" = Quick Rise, "tilt" = Ready Tilt. Baked in at build time. */
-	public static final String STYLE = readStyle();
-	public static final boolean TILT = STYLE.equals("tilt");
+	public enum Style {
+		VANILLA("Vanilla"), RISE("Quick Rise"), TILT("Ready Tilt");
+		public final String label;
+		Style(String label) { this.label = label; }
+	}
+
+	public static Style style = loadStyle();
 
 	/** Partial tick of the frame being rendered, captured from renderHandsWithItems. */
 	public static float partialTick = 1.0F;
@@ -19,11 +25,29 @@ public final class CooldownAnim {
 
 	private CooldownAnim() {}
 
-	private static String readStyle() {
-		try (InputStream in = CooldownAnim.class.getResourceAsStream("/cooldownanim.style")) {
-			if (in != null) return new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
+	private static Path configFile() {
+		return FabricLoader.getInstance().getConfigDir().resolve("cooldownanim.properties");
+	}
+
+	private static Style loadStyle() {
+		try {
+			Path f = configFile();
+			if (Files.exists(f)) {
+				Properties props = new Properties();
+				try (var in = Files.newInputStream(f)) { props.load(in); }
+				return Style.valueOf(props.getProperty("style", "RISE").trim().toUpperCase());
+			}
 		} catch (Exception ignored) {}
-		return "rise";
+		return Style.RISE;
+	}
+
+	public static void setStyle(Style s) {
+		style = s;
+		try {
+			Properties props = new Properties();
+			props.setProperty("style", s.name());
+			try (var out = Files.newOutputStream(configFile())) { props.store(out, "Cooldown Animation: VANILLA, RISE or TILT"); }
+		} catch (Exception ignored) {}
 	}
 
 	/** 0 = just started cooling down, 1 = ready. Covers attack charge and item cooldowns (pearls, shields...). */

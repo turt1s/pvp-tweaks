@@ -2,10 +2,12 @@
   "schemaVersion": 1,
   "id": "cooldownanim",
   "version": "${version}",
-  "name": "Cooldown Animation (${style})",
-  "description": "Faster, clearer in-hand cooldown animation for all items.",
+  "name": "Cooldown Animation",
+  "description": "Faster, clearer in-hand cooldown animation for all items. Pick Vanilla, Quick Rise or Ready Tilt in Mod Menu.",
   "authors": ["turt1s"],
   "environment": "client",
+  "entrypoints": { "modmenu": ["turt1s.cooldownanim.ModMenuIntegration"] },
   "mixins": ["cooldownanim.mixins.json"],
-  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.11", "java": ">=21" }
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.11", "java": ">=21" },
+  "suggests": { "modmenu": "*" }
 }

@@ -1,18 +1,16 @@
 plugins { id 'fabric-loom' version '1.14-SNAPSHOT' }
-version = '1.0.0'
+version = '1.1.0'
 group = 'turt1s.cooldownanim'
 dependencies {
   minecraft 'com.mojang:minecraft:1.21.11'
   mappings loom.officialMojangMappings()
   modImplementation 'net.fabricmc:fabric-loader:0.18.4'
+  modCompileOnly files('libs/modmenu.jar')
 }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 tasks.withType(JavaCompile).configureEach { it.options.release = 21 }
-def style = project.findProperty('style') ?: 'rise'
-base { archivesName = "cooldownanim-${style}" }
+base { archivesName = 'cooldownanim' }
 processResources {
-  inputs.property 'style', style
   inputs.property 'version', project.version
-  filesMatching('fabric.mod.json') { expand(version: project.version, style: style == 'tilt' ? 'Ready Tilt' : 'Quick Rise') }
-  doLast { new File(destinationDir, 'cooldownanim.style').text = style }
+  filesMatching('fabric.mod.json') { expand(version: project.version) }
 }

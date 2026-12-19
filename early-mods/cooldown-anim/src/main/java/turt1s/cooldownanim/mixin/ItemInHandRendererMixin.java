@@ -47,13 +47,14 @@ public abstract class ItemInHandRendererMixin {
 		else if (CooldownAnim.offReadyTicks < 100) CooldownAnim.offReadyTicks++;
 
 		// Only take over while vanilla is raising the item that is actually held (not mid-swap, not hands busy).
-		if (player.isHandsBusy()) return;
+		if (CooldownAnim.style == CooldownAnim.Style.VANILLA || player.isHandsBusy()) return;
+		boolean tilt = CooldownAnim.style == CooldownAnim.Style.TILT;
 		if (this.mainHandItem == player.getMainHandItem()) {
-			float target = CooldownAnim.TILT ? 1.0F : RISE_START + (1.0F - RISE_START) * pMain;
+			float target = tilt ? 1.0F : RISE_START + (1.0F - RISE_START) * pMain;
 			this.mainHandHeight = this.oMainHandHeight + Mth.clamp(target - this.oMainHandHeight, -0.4F, 0.5F);
 		}
 		if (this.offHandItem == player.getOffhandItem()) {
-			float target = CooldownAnim.TILT ? 1.0F : RISE_START + (1.0F - RISE_START) * pOff;
+			float target = tilt ? 1.0F : RISE_START + (1.0F - RISE_START) * pOff;
 			this.offHandHeight = this.oOffHandHeight + Mth.clamp(target - this.oOffHandHeight, -0.4F, 0.5F);
 		}
 	}
@@ -66,7 +67,7 @@ public abstract class ItemInHandRendererMixin {
 	@Inject(method = "applyItemArmTransform", at = @At("TAIL"))
 	private void cooldownanim$armTransform(PoseStack poseStack, HumanoidArm arm, float equip, CallbackInfo ci) {
 		LocalPlayer player = this.minecraft.player;
-		if (player == null) return;
+		if (player == null || CooldownAnim.style == CooldownAnim.Style.VANILLA) return;
 		boolean main = arm == player.getMainArm();
 		ItemStack stack = main ? this.mainHandItem : this.offHandItem;
 		float partial = CooldownAnim.partialTick;
@@ -74,7 +75,7 @@ public abstract class ItemInHandRendererMixin {
 		float bump = CooldownAnim.bump(main ? CooldownAnim.mainReadyTicks : CooldownAnim.offReadyTicks, partial);
 		int side = arm == HumanoidArm.RIGHT ? 1 : -1;
 
-		if (CooldownAnim.TILT) {
+		if (CooldownAnim.style == CooldownAnim.Style.TILT) {
 			// Item is fully up right away but held "lowered": tip dipped forward and turned in.
 			// It swings up into its normal pose as the cooldown fills, with a small snap past rest when ready.
 			float charge = 1.0F - CooldownAnim.easeOut(p);
