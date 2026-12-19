@@ -4,24 +4,33 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public final class CooldownAnim {
 	public enum Style {
-		VANILLA("Vanilla"), RISE("Quick Rise"), TILT("Ready Tilt");
+		VANILLA("Vanilla"), RISE("Quick Rise");
 		public final String label;
 		Style(String label) { this.label = label; }
 	}
+
+	/** Weapons that take at least this many ticks to recharge get the fix (axes, tridents, maces). Swords are 12.5. */
+	private static final float LONG_COOLDOWN_TICKS = 16.0F;
 
 	public static Style style = loadStyle();
 
 	/** Partial tick of the frame being rendered, captured from renderHandsWithItems. */
 	public static float partialTick = 1.0F;
 
-	/** Ticks since each hand's cooldown finished (for the "ready" bump). Large = idle. */
-	public static int mainReadyTicks = 100, offReadyTicks = 100;
-	public static boolean mainWasCharging, offWasCharging;
+	/** True while the held weapon is coming up after being pulled out (not after an attack). */
+	public static boolean pullingOut;
+	public static ItemStack lastHeld = ItemStack.EMPTY;
+	public static float lastSwapScale = 1.0F;
+
+	/** Ticks since the pull-out finished (for the small "ready" bump). Large = idle. */
+	public static int readyTicks = 100;
 
 	private CooldownAnim() {}
 
@@ -46,29 +55,21 @@ public final class CooldownAnim {
 		try {
 			Properties props = new Properties();
 			props.setProperty("style", s.name());
-			try (var out = Files.newOutputStream(configFile())) { props.store(out, "Cooldown Animation: VANILLA, RISE or TILT"); }
+			try (var out = Files.newOutputStream(configFile())) { props.store(out, "Cooldown Animation: VANILLA or RISE"); }
 		} catch (Exception ignored) {}
 	}
 
-	/** 0 = just started cooling down, 1 = ready. Covers attack charge and item cooldowns (pearls, shields...). */
-	public static float progress(Player player, ItemStack stack, boolean mainHand, float partial) {
-		float p = 1.0F;
-		if (mainHand) p = player.getItemSwapScale(partial);
-		if (!stack.isEmpty()) {
-			p = Math.min(p, 1.0F - player.getCooldowns().getCooldownPercent(stack, partial));
-		}
-		return p;
+	/** Maces, spears, and other slow weapons (axes, tridents...). */
+	public static boolean isSlowWeapon(Player player, ItemStack stack) {
+		if (stack.isEmpty()) return false;
+		if (stack.is(Items.MACE) || stack.has(DataComponents.KINETIC_WEAPON)) return true;
+		return player.getCurrentItemAttackStrengthDelay() >= LONG_COOLDOWN_TICKS;
 	}
 
-	/** Short 0 -> 1 -> 0 pulse over 4 ticks right after a cooldown finishes. */
-	public static float bump(int readyTicks, float partial) {
+	/** Short 0 -> 1 -> 0 pulse over 4 ticks. */
+	public static float bump(float partial) {
 		float t = readyTicks + partial;
 		if (t >= 4.0F) return 0.0F;
 		return (float) Math.sin(Math.PI * t / 4.0F);
-	}
-
-	public static float easeOut(float x) {
-		float inv = 1.0F - x;
-		return 1.0F - inv * inv * inv;
 	}
 }
