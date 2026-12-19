@@ -3,7 +3,7 @@
   "id": "totempop",
   "version": "${version}",
   "name": "Totem Pop Indicator",
-  "description": "Replaces the big floating totem in the middle of the screen with a small indicator in the bottom-left corner. 3 styles: /totempop 1|2|3 (0 = vanilla).",
+  "description": "Replaces the big floating totem in the middle of the screen with a small indicator in the bottom-left corner. 3 styles: /totempop 1-4 (0 = vanilla).",
   "authors": ["turt1s"],
   "environment": "client",
   "entrypoints": { "client": ["turt1s.totempop.TotemPop"] },

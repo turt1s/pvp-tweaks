@@ -27,10 +27,12 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 public class TotemPop implements ClientModInitializer {
-    public static final String[] STYLE_NAMES = {"Vanilla (off)", "Corner Pop", "Totem Counter", "Banner + Timer"};
+    public static final String[] STYLE_NAMES = {"Vanilla (off)", "Corner Pop", "Totem Counter", "Banner + Timer", "Corner Fly"};
+    public static final int STYLE_CORNER_FLY = 4;
+    public static float flySize = 0.35f;
 
-    static int style = 1;
-    static int offsetX = 0, offsetY = 0;
+    public static int style = 4;
+    public static int offsetX = 0, offsetY = 0;
 
     // pop state (read by the HUD)
     static long popTimeMs = -100_000;
@@ -65,7 +67,7 @@ public class TotemPop implements ClientModInitializer {
                 ClientCommandManager.literal("totempop")
                         .executes(ctx -> {
                             ctx.getSource().sendFeedback(Text.literal("Totem pop style: " + style + " = " + STYLE_NAMES[style]
-                                    + "  (use /totempop 0-3, /totempop test, /totempop offset <x> <y>)").formatted(Formatting.GOLD));
+                                    + "  (use /totempop 0-4, /totempop size <10-80>, /totempop test, /totempop offset <x> <y>)").formatted(Formatting.GOLD));
                             return 1;
                         })
                         .then(ClientCommandManager.argument("style", IntegerArgumentType.integer(0, STYLE_NAMES.length - 1))
@@ -74,6 +76,16 @@ public class TotemPop implements ClientModInitializer {
                                     preview();
                                     return 1;
                                 }))
+                        .then(ClientCommandManager.literal("size")
+                                .then(ClientCommandManager.argument("percent", IntegerArgumentType.integer(10, 80))
+                                        .executes(ctx -> {
+                                            flySize = IntegerArgumentType.getInteger(ctx, "percent") / 100f;
+                                            saveConfig();
+                                            ctx.getSource().sendFeedback(Text.literal("Corner Fly totem size: " + Math.round(flySize * 100)
+                                                    + "% of screen height").formatted(Formatting.GOLD));
+                                            if (style == STYLE_CORNER_FLY) preview();
+                                            return 1;
+                                        })))
                         .then(ClientCommandManager.literal("test").executes(ctx -> { preview(); return 1; }))
                         .then(ClientCommandManager.literal("offset")
                                 .then(ClientCommandManager.argument("x", IntegerArgumentType.integer(-1000, 1000))
@@ -91,7 +103,7 @@ public class TotemPop implements ClientModInitializer {
 
     /** Called from the mixin. Returns true to cancel the vanilla floating totem. */
     public static boolean onPop(ItemStack stack) {
-        if (style == 0) return false;
+        if (style == 0 || style == STYLE_CORNER_FLY) return false;
         popStack = stack.copy();
         popTimeMs = System.currentTimeMillis();
         popsThisLife++;
@@ -102,7 +114,7 @@ public class TotemPop implements ClientModInitializer {
     static void preview() {
         MinecraftClient client = MinecraftClient.getInstance();
         ItemStack totem = new ItemStack(Items.TOTEM_OF_UNDYING);
-        if (style == 0) {
+        if (style == 0 || style == STYLE_CORNER_FLY) {
             client.gameRenderer.showFloatingItem(totem);
         } else {
             popStack = totem;
@@ -127,9 +139,10 @@ public class TotemPop implements ClientModInitializer {
         Properties p = new Properties();
         try (Reader r = Files.newBufferedReader(configPath())) {
             p.load(r);
-            style = Math.max(0, Math.min(STYLE_NAMES.length - 1, Integer.parseInt(p.getProperty("style", "1").trim())));
+            style = Math.max(0, Math.min(STYLE_NAMES.length - 1, Integer.parseInt(p.getProperty("style", "4").trim())));
             offsetX = Integer.parseInt(p.getProperty("offsetX", "0").trim());
             offsetY = Integer.parseInt(p.getProperty("offsetY", "0").trim());
+            flySize = Math.max(0.1f, Math.min(0.8f, Integer.parseInt(p.getProperty("flySize", "35").trim()) / 100f));
         } catch (Exception ignored) {
         }
     }
@@ -139,8 +152,9 @@ public class TotemPop implements ClientModInitializer {
         p.setProperty("style", Integer.toString(style));
         p.setProperty("offsetX", Integer.toString(offsetX));
         p.setProperty("offsetY", Integer.toString(offsetY));
+        p.setProperty("flySize", Integer.toString(Math.round(flySize * 100)));
         try (Writer w = Files.newBufferedWriter(configPath())) {
-            p.store(w, "Totem Pop Indicator. style: 0 = vanilla, 1 = Corner Pop, 2 = Totem Counter, 3 = Banner + Timer");
+            p.store(w, "Totem Pop Indicator. style: 0 = vanilla, 1 = Corner Pop, 2 = Totem Counter, 3 = Banner + Timer, 4 = Corner Fly. flySize: % of screen height for style 4");
         } catch (Exception ignored) {
         }
     }
