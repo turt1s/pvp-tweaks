@@ -197,13 +197,13 @@ public class ModMenu implements ModMenuApi {
                     .setSaveConsumer(v -> config.onlyListedEntities = v)
                     .build());
 
-            addCategory(ent, cfgent, "Players", config.playerColorEnabled, config.playerColor, true, 0xFF55FFFF,
+            addCategory(ent, cfgent, "Players", config.playerColorEnabled, config.playerColor, false, 0xFF55FFFF,
                     v -> config.playerColorEnabled = v, v -> config.playerColor = v);
-            addCategory(ent, cfgent, "Hostile Mobs", config.hostileColorEnabled, config.hostileColor, true, 0xFFAA55FF,
+            addCategory(ent, cfgent, "Hostile Mobs", config.hostileColorEnabled, config.hostileColor, false, 0xFFAA55FF,
                     v -> config.hostileColorEnabled = v, v -> config.hostileColor = v);
-            addCategory(ent, cfgent, "Other Mobs", config.passiveColorEnabled, config.passiveColor, true, 0xFF55FF55,
+            addCategory(ent, cfgent, "Other Mobs", config.passiveColorEnabled, config.passiveColor, false, 0xFF55FF55,
                     v -> config.passiveColorEnabled = v, v -> config.passiveColor = v);
-            addCategory(ent, cfgent, "Projectiles", config.projectileColorEnabled, config.projectileColor, true, 0xFFFFFF55,
+            addCategory(ent, cfgent, "Projectiles", config.projectileColorEnabled, config.projectileColor, false, 0xFFFFFF55,
                     v -> config.projectileColorEnabled = v, v -> config.projectileColor = v);
             addCategory(ent, cfgent, "Dropped Items", config.itemColorEnabled, config.itemColor, false, 0xFFFFFFFF,
                     v -> config.itemColorEnabled = v, v -> config.itemColor = v);

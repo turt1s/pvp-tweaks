@@ -44,25 +44,20 @@ public class Config {
     // Per-entity colours (added)
     public boolean entityColorsEnabled = true;
     public boolean onlyListedEntities = false;
-    public boolean playerColorEnabled = true;
+    public boolean playerColorEnabled = false;
     public int playerColor = 0xFF55FFFF;
-    public boolean hostileColorEnabled = true;
+    public boolean hostileColorEnabled = false;
     public int hostileColor = 0xFFAA55FF;
-    public boolean passiveColorEnabled = true;
+    public boolean passiveColorEnabled = false;
     public int passiveColor = 0xFF55FF55;
-    public boolean projectileColorEnabled = true;
+    public boolean projectileColorEnabled = false;
     public int projectileColor = 0xFFFFFF55;
     public boolean itemColorEnabled = false;
     public int itemColor = 0xFFFFFFFF;
     public List<String> customEntityColors = new ArrayList<>(defaultCustomColors());
 
     public static List<String> defaultCustomColors() {
-        return List.of(
-                "minecraft:end_crystal=#FF55FF",
-                "minecraft:tnt=#AA0000",
-                "minecraft:ender_pearl=#00AA00",
-                "minecraft:wind_charge=#AAAAFF"
-        );
+        return List.of("minecraft:ender_pearl=#AA00FF");
     }
 
     public void save() {
