@@ -36,17 +36,21 @@ public abstract class ItemInHandRendererMixin {
 
 		// Pulling out a different item starts "pull-out" mode; an attack (charge reset without a swap) ends it,
 		// so swings and the dip after a hit stay exactly vanilla.
+		// Note: this runs before the player's own tick, so the game resets the swap timer one tick AFTER we
+		// see the new item. Charge drops within that short window belong to the swap, not to an attack.
+		if (CooldownAnim.ticksSinceSwap < 100) CooldownAnim.ticksSinceSwap++;
 		if (!ItemStack.isSameItem(held, CooldownAnim.lastHeld)) {
 			CooldownAnim.pullingOut = true;
+			CooldownAnim.ticksSinceSwap = 0;
 			CooldownAnim.readyTicks = 100;
-		} else if (p < CooldownAnim.lastSwapScale) {
+		} else if (p < CooldownAnim.lastSwapScale && CooldownAnim.ticksSinceSwap > 2) {
 			CooldownAnim.pullingOut = false;
 			CooldownAnim.readyTicks = 100;
 		}
 		CooldownAnim.lastHeld = held;
 		CooldownAnim.lastSwapScale = p;
 
-		if (CooldownAnim.pullingOut && p >= 1.0F) {
+		if (CooldownAnim.pullingOut && p >= 1.0F && CooldownAnim.ticksSinceSwap > 2) {
 			CooldownAnim.pullingOut = false;
 			CooldownAnim.readyTicks = 0;
 		} else if (CooldownAnim.readyTicks < 100) {

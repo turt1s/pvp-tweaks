@@ -28,6 +28,7 @@ public final class CooldownAnim {
 	public static boolean pullingOut;
 	public static ItemStack lastHeld = ItemStack.EMPTY;
 	public static float lastSwapScale = 1.0F;
+	public static int ticksSinceSwap = 100;
 
 	/** Ticks since the pull-out finished (for the small "ready" bump). Large = idle. */
 	public static int readyTicks = 100;
