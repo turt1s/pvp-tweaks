@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "cooldownanim",
+  "version": "${version}",
+  "name": "Cooldown Animation (${style})",
+  "description": "Faster, clearer in-hand cooldown animation for all items.",
+  "authors": ["turt1s"],
+  "environment": "client",
+  "mixins": ["cooldownanim.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.11", "java": ">=21" }
+}
