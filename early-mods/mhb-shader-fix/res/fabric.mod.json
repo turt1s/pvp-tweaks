@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "mhbshadowfix",
+  "version": "1.0.0",
+  "name": "MobHealthBar Shader Fix",
+  "description": "Stops MobHealthBar from drawing a stray copy of health bars when Iris shaders are on.",
+  "license": "CC0-1.0",
+  "environment": "client",
+  "mixins": ["mhbshadowfix.mixins.json"],
+  "depends": { "fabricloader": ">=0.15.0", "mobhealthbar": "*", "iris": "*" }
+}
