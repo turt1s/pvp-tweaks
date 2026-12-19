@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "pvptweaks",
+  "version": "${version}",
+  "name": "PvP Tweaks",
+  "description": "turt1s's combined client mod: cooldown pull-out animation, totem pop indicator, chat scroll lock, Combat Hitboxes with entity colours, and the MobHealthBar shader fix. All settings in Mod Menu.",
+  "authors": ["turt1s"],
+  "contributors": ["Sootysplash (Combat Hitboxes, Apache-2.0)"],
+  "license": "Apache-2.0",
+  "icon": "assets/pvptweaks/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["turt1s.pvptweaks.PvpTweaks"],
+    "modmenu": ["turt1s.pvptweaks.ModMenuIntegration"]
+  },
+  "mixins": ["pvptweaks.mixins.json", "pvptweaks-hitbox.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cloth-config": "*"
+  },
+  "suggests": { "modmenu": "*" },
+  "breaks": {
+    "cooldownanim": "*",
+    "totempop": "*",
+    "chatscrolllock": "*",
+    "combat-hitboxes": "*",
+    "mhbshadowfix": "*"
+  }
+}

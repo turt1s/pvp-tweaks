@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "turt1s.pvptweaks.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ItemInHandRendererMixin",
+    "GameRendererMixin",
+    "ScreenEffectRendererMixin",
+    "ChatComponentMixin",
+    "HpBarShadowPassMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
