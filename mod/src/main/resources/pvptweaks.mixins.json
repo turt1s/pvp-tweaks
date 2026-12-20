@@ -9,7 +9,8 @@
     "GameRendererMixin",
     "ScreenEffectRendererMixin",
     "ChatComponentMixin",
-    "HpBarShadowPassMixin"
+    "HpBarShadowPassMixin",
+    "HpBarBlitMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

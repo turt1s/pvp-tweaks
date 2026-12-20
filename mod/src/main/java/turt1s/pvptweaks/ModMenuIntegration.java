@@ -78,7 +78,7 @@ public class ModMenuIntegration implements ModMenuApi {
                     .build());
             misc.addEntry(eb.startBooleanToggle(t("Health Bar Shader Fix"), TweaksConfig.healthBarShaderFix)
                     .setDefaultValue(true)
-                    .setTooltip(t("Stop MobHealthBar drawing a stray floating copy of health bars with shaders on. Only does anything if MobHealthBar and Iris are installed."))
+                    .setTooltip(t("Fix MobHealthBar with shaders on: no stray floating copy, and hearts no longer see-through. Only does anything if MobHealthBar and Iris are installed."))
                     .setSaveConsumer(v -> TweaksConfig.healthBarShaderFix = v)
                     .build());
 
