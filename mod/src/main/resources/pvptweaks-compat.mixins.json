@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "turt1s.pvptweaks.compat",
+  "plugin": "turt1s.pvptweaks.compat.CompatMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["WindWaveFadeMixin", "SmashFadeMixin"],
+  "injectors": { "defaultRequire": 0 }
+}
