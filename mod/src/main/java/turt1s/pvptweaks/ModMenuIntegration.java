@@ -110,6 +110,12 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(v -> TweaksConfig.xpGlowDesync = v)
                     .build());
 
+            // ---------- Particle lights ----------
+            ConfigCategory pl = builder.getOrCreateCategory(t("Particle Lights"));
+            pl.addEntry(new turt1s.pvptweaks.particle.OpenParticleScreenEntry());
+            pl.addEntry(eb.startTextDescription(t("Set how much light every particle gives off and whether it glows, vanilla and modded. Changes show right away. Needs the patched Photon r50 or newer."))
+                    .build());
+
             // ---------- Combat Hitboxes (tabs: Hitboxes, Hitbox Colors, Hitbox Lines, Entity Colors) ----------
             HitboxSettings.addTo(builder, eb);
 

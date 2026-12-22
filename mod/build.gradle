@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.14-SNAPSHOT' }
-version = '1.0.12'
+version = '1.1.0'
 group = 'turt1s.pvptweaks'
 base { archivesName = 'pvptweaks' }
 repositories { maven { url = 'https://maven.fabricmc.net/' } }

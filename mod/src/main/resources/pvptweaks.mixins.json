@@ -16,7 +16,11 @@
     "ShieldSoundMixin",
     "ShieldBreakItemMixin",
     "ArmorPieceSlotMixin",
-    "TrimLayerMarkerMixin"
+    "TrimLayerMarkerMixin",
+    "ParticleEngineMixin",
+    "SingleQuadParticleMixin",
+    "QuadParticleGroupMixin",
+    "QuadParticleRenderStateMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }
