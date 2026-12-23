@@ -9,6 +9,8 @@ A client mod for Minecraft 1.21.11 (Fabric) by turt1s. It works with or without 
 - Chat stays where you scrolled
 - Fixes for MobHealthBar with shaders, and a smoother fade for MasEffects
 
+**[See everything it does](FEATURES.md)** and how it differs from vanilla and the original mods.
+
 ## Install
 Take the newest `.jar` from [mod/builds](mod/builds) and put it in your `mods` folder. It needs Fabric API.
 For the settings screen, add Cloth Config and Mod Menu.
