@@ -2,6 +2,7 @@ package me.sootysplash.box;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -10,15 +11,19 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 /** Per-entity hitbox colours: player names and entity ids from the list, then categories. */
 public final class EntityColors {
     private static List<String> parsedFrom;
     private static final Map<String, Integer> byId = new HashMap<>();
     private static final Map<String, Integer> byPlayer = new HashMap<>();
+    /** byId looked up once per entity type, so drawing doesn't build id strings every frame. */
+    private static final Map<EntityType<?>, Optional<Integer>> byType = new IdentityHashMap<>();
 
     private EntityColors() {}
 
@@ -27,11 +32,7 @@ public final class EntityColors {
         if (!config.entityColorsEnabled) return null;
         refresh(config);
 
-        if (entity instanceof Player p) {
-            Integer c = byPlayer.get(p.getGameProfile().name().toLowerCase(Locale.ROOT));
-            if (c != null) return c;
-        }
-        Integer c = byId.get(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
+        Integer c = listedColor(entity);
         if (c != null) return c;
 
         if (config.onlyListedEntities) return null;
@@ -48,9 +49,18 @@ public final class EntityColors {
     /** True if this entity is matched by the custom list (used by "Only listed entities"). */
     public static boolean isListed(Entity entity, Config config) {
         refresh(config);
-        if (entity instanceof Player p && byPlayer.containsKey(p.getGameProfile().name().toLowerCase(Locale.ROOT)))
-            return true;
-        return byId.containsKey(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
+        return listedColor(entity) != null;
+    }
+
+    /** Colour from the custom list: player name first, then entity id. */
+    private static Integer listedColor(Entity entity) {
+        if (!byPlayer.isEmpty() && entity instanceof Player p) {
+            Integer c = byPlayer.get(p.getGameProfile().name().toLowerCase(Locale.ROOT));
+            if (c != null) return c;
+        }
+        if (byId.isEmpty()) return null;
+        return byType.computeIfAbsent(entity.getType(),
+                t -> Optional.ofNullable(byId.get(BuiltInRegistries.ENTITY_TYPE.getKey(t).toString()))).orElse(null);
     }
 
     private static void refresh(Config config) {
@@ -58,6 +68,7 @@ public final class EntityColors {
         parsedFrom = config.customEntityColors;
         byId.clear();
         byPlayer.clear();
+        byType.clear();
         if (parsedFrom == null) return;
         for (String raw : parsedFrom) {
             if (raw == null) continue;

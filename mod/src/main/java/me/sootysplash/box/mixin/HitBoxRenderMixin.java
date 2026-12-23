@@ -22,9 +22,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.awt.*;
-
-
 @Mixin(EntityHitboxDebugRenderer.class)
 public abstract class HitBoxRenderMixin {
 
@@ -48,20 +45,21 @@ public abstract class HitBoxRenderMixin {
         if (config.hideAttachedToSelf && isAttachedToSelf(entity, tickProgress)) {
             return;
         }
-        if (config.entityColorsEnabled && config.onlyListedEntities && !EntityColors.isListed(entity, config)) {
+        Integer custom = EntityColors.colorFor(entity, config);
+        // with "only listed entities", no colour means it isn't on the list
+        if (custom == null && config.entityColorsEnabled && config.onlyListedEntities) {
             return;
         }
-        Integer custom = EntityColors.colorFor(entity, config);
 
         float lineWidth = Main.mc.player != null && Main.mc.player.distanceTo(entity) > config.distFor2 ? config.line2 : config.line1;
 
         render_1_21_1_boxes(lineWidth, entity, tickProgress,
-                new Color(config.eyeColor, true),
-                new Color(config.lookColor, true),
-                new Color(custom != null ? custom : config.hitBoxColor, true),
-                new Color(config.targetBoxColor, true),
-                new Color(config.hurtBoxColor, true),
-                new Color(config.outlineColor, true),
+                config.eyeColor,
+                config.lookColor,
+                custom != null ? custom : config.hitBoxColor,
+                config.targetBoxColor,
+                config.hurtBoxColor,
+                config.outlineColor,
                 config.changeTargetColor,
                 config.hitBoxHurt,
                 config.renderEyeHeight,
@@ -84,12 +82,12 @@ public abstract class HitBoxRenderMixin {
 
     @Unique
     private static void render_1_21_1_boxes(float lineWidth, Entity entity, float tickProgress,
-                                            Color eyeHeight,
-                                            Color lookDir,
-                                            Color main,
-                                            Color ifTarget,
-                                            Color ifHurt,
-                                            Color outlineColor,
+                                            int eyeHeight,
+                                            int lookDir,
+                                            int main,
+                                            int ifTarget,
+                                            int ifHurt,
+                                            int outlineColor,
                                             boolean targetCol,
                                             boolean hurtCol,
                                             boolean renderEyeHeight,
@@ -100,10 +98,9 @@ public abstract class HitBoxRenderMixin {
         Vec3 vec3d = entity.position();
         Vec3 vec3d2 = entity.getPosition(tickProgress);
         Vec3 vec3d3 = vec3d2.subtract(vec3d);
-        Color outer = entity instanceof LivingEntity le && le.hurtTime != 0 && hurtCol ? ifHurt : (targetCol && Main.mc.hitResult instanceof EntityHitResult ehr && ehr.getEntity() == entity ? ifTarget : main);
-        int i = outer.getRGB();
+        int i = entity instanceof LivingEntity le && le.hurtTime != 0 && hurtCol ? ifHurt : (targetCol && Main.mc.hitResult instanceof EntityHitResult ehr && ehr.getEntity() == entity ? ifTarget : main);
         if (outlineEnabled) {
-            Gizmos.cuboid(entity.getBoundingBox().move(vec3d3), GizmoStyle.stroke(outlineColor.getRGB(), lineWidth * outlineMultiplier));
+            Gizmos.cuboid(entity.getBoundingBox().move(vec3d3), GizmoStyle.stroke(outlineColor, lineWidth * outlineMultiplier));
         }
         Gizmos.cuboid(entity.getBoundingBox().move(vec3d3), GizmoStyle.stroke(i, lineWidth));
         Gizmos.point(vec3d2, i, 2.0F);
@@ -120,7 +117,7 @@ public abstract class HitBoxRenderMixin {
             float g = 0.01F;
             Gizmos.cuboid(
                     new AABB(box.minX, box.minY + entity.getEyeHeight() - g, box.minZ, box.maxX, box.minY + entity.getEyeHeight() + g, box.maxZ),
-                    GizmoStyle.stroke(eyeHeight.getRGB(), lineWidth)
+                    GizmoStyle.stroke(eyeHeight, lineWidth)
             );
         }
 
@@ -133,13 +130,13 @@ public abstract class HitBoxRenderMixin {
             }
         }
 
-        Vec3 vec3d8 = vec3d2.add(0.0, entity.getEyeHeight(), 0.0);
-        Vec3 vec3d9 = entity.getViewVector(tickProgress);
         if (renderLookDir) {
+            Vec3 vec3d8 = vec3d2.add(0.0, entity.getEyeHeight(), 0.0);
+            Vec3 vec3d9 = entity.getViewVector(tickProgress);
             if (lineLookDir) {
-                Gizmos.line(vec3d8, vec3d8.add(vec3d9.scale(2.0)), lookDir.getRGB(), lineWidth);
+                Gizmos.line(vec3d8, vec3d8.add(vec3d9.scale(2.0)), lookDir, lineWidth);
             } else {
-                Gizmos.arrow(vec3d8, vec3d8.add(vec3d9.scale(2.0)), lookDir.getRGB(), lineWidth);
+                Gizmos.arrow(vec3d8, vec3d8.add(vec3d9.scale(2.0)), lookDir, lineWidth);
             }
         }
     }
