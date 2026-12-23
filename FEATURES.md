@@ -40,7 +40,7 @@ Someone sends the same message twice while you read older chat. Both sides also 
 
 ![Hitboxes on a zombie, a player, a pearl, an apple and a sheep, all white on the left and colored on the right](images/compare/hitbox-colors.jpg)
 
-Combat Hitboxes uses one color for everything. Here we turned on colors for hostile mobs, players, animals and items. Only the purple ender pearl is on from the start.
+Combat Hitboxes uses one main color for every kind of entity. Here we turned on colors for hostile mobs, players, animals and items. Only the purple ender pearl is on from the start.
 
 **Health bars work with shaders**
 
