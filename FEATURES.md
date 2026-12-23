@@ -4,6 +4,56 @@ By turt1s. Made for Minecraft 1.21.11 on Fabric.
 
 This list compares PvP Tweaks with vanilla Minecraft and with the mods it builds on. It covers PvP Tweaks 1.2.1.
 
+## See the difference
+
+The original is on the left and PvP Tweaks is on the right. These photos use our Photon Addons shader on both sides, but PvP Tweaks also works without a shader.
+
+### What we added
+
+**Weapons come up faster**
+
+![An island at sunset, with a mace already raised on the right](images/compare/weapon-switch.jpg)
+
+The same moment, less than half a second after switching to a mace. Only the animation is faster, not the cooldown.
+
+**Totem pops stay out of the way**
+
+![A totem pop in a lush cave, in the middle on the left picture and at the side on the right](images/compare/totem-pop.jpg)
+
+The totem flies through the left side, so you can still see the fight.
+
+**You can see a shield break**
+
+![A player on a cherry blossom hill with a red burst around them on the right](images/compare/shield-break.jpg)
+
+A red burst shows when a shield is disabled or breaks.
+
+**Chat stays where you scrolled**
+
+![Scrolled up chat that jumped to the newest message on the left and stayed in place on the right](images/compare/chat-scroll.jpg)
+
+Someone sends the same message twice while you read older chat. Both sides also have the Compact Chat mod, which makes the chat jump on its own.
+
+### What we changed in other mods
+
+**Hitbox colors by type**
+
+![Hitboxes on a zombie, a player, a pearl, an apple and a sheep, all white on the left and colored on the right](images/compare/hitbox-colors.jpg)
+
+Combat Hitboxes uses one color for everything. Here we turned on colors for hostile mobs, players, animals and items. Only the purple ender pearl is on from the start.
+
+**Health bars work with shaders**
+
+![Health bars over a zombie and a sheep, see-through on the left and solid red on the right](images/compare/health-bars.jpg)
+
+With shaders on, the bars from MobHealthBar are see-through and other numbers show up on them.
+
+**Smash waves end on time**
+
+![A ring from a mace smash still on the ground on the left and gone on the right](images/compare/smash-wave.jpg)
+
+The same moment after a mace smash with MasEffects. The ring stays on the ground without PvP Tweaks.
+
 ## What is different from the originals?
 
 | Part | Original | With PvP Tweaks |
@@ -11,7 +61,7 @@ This list compares PvP Tweaks with vanilla Minecraft and with the mods it builds
 | Weapon pull-out | Vanilla raises weapons slowly after you switch | Maces, spears, axes and tridents come up quickly |
 | Totem pop | Vanilla covers the middle of the screen | The totem flies through the left side |
 | Shield break | Vanilla has no burst effect | A red burst shows when a shield is disabled or breaks |
-| Chat | Vanilla chat can snap back down when new messages arrive | Chat stays where you scrolled |
+| Chat | Chat can jump back down when messages are removed or stacked, for example by Compact Chat | Chat stays where you scrolled |
 | Hitboxes | Combat Hitboxes uses one main color for all entities | Colors by type, or for a list you write yourself |
 | MobHealthBar | With shaders on, a second health bar floats around and the hearts are see-through | Shows correctly with shaders on |
 | MasEffects | Some waves stay on screen after their animation | The waves fade out when the animation ends |

@@ -20,7 +20,17 @@ For Minecraft 1.21.11 (Fabric). Works with or without shaders. Free. Made by tur
 
 You can change or turn off each of these. It also fixes a stray health bar in MobHealthBar with shaders on, and makes MasEffects waves fade out in time.
 
-**[See the full list of features](FEATURES.md)**
+## Before and after
+
+Without PvP Tweaks on the left, with it on the right.
+
+![A totem pop in a lush cave, in the middle on the left picture and at the side on the right](images/compare/totem-pop.jpg)
+
+![A mace already raised on the right, the same moment after switching](images/compare/weapon-switch.jpg)
+
+![Hitboxes, all white on the left and colored by type on the right](images/compare/hitbox-colors.jpg)
+
+**[See more photos and the full list of features](FEATURES.md)**
 
 ## Needs
 - [Fabric](https://fabricmc.net/use/installer/) for Minecraft 1.21.11
