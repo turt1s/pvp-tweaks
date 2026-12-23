@@ -22,18 +22,33 @@ You can change or turn off each of these. It also fixes a stray health bar in Mo
 
 **[See the full list of features](FEATURES.md)**
 
+## Needs
+- [Fabric](https://fabricmc.net/use/installer/) for Minecraft 1.21.11
+- [Fabric API](https://modrinth.com/mod/fabric-api)
+
+## Supports
+All of these are optional. Nothing breaks if you leave them out.
+
+| Mod | What you get |
+|---|---|
+| [Mod Menu](https://modrinth.com/mod/modmenu) and [Cloth Config](https://modrinth.com/mod/cloth-config) | The settings page. You need both to open it |
+| [MasEffects](https://modrinth.com/mod/mas-effects) by MasUN0 | Mace smash and wind charge waves fade out on time. MasEffects also needs Cloth Config, or the game crashes when it starts |
+| [MobHealthBar](https://www.curseforge.com/minecraft/mc-mods/ydms-mobhealthbar-mod) by YourDailyModder | Health bars show correctly with shaders on |
+| [Iris](https://modrinth.com/mod/iris) with any shader | Works with shaders on or off |
+| [Photon Addons](https://github.com/turt1s/photon-addons) | The shield break burst can glow |
+
+**Doesn't work with** the original Combat Hitboxes mod. Our changed copy is built in, and the game won't start with both.
+
 ## Install
 1. Install [Fabric](https://fabricmc.net/use/installer/) for Minecraft 1.21.11.
-2. Put **PvP Tweaks** and [Fabric API](https://modrinth.com/mod/fabric-api) (the 1.21.11 version) in your `mods` folder.
-3. To change the settings, also add [Mod Menu](https://modrinth.com/mod/modmenu) and [Cloth Config](https://modrinth.com/mod/cloth-config). The settings are in Mods > PvP Tweaks.
+2. Put **PvP Tweaks** and the 1.21.11 version of Fabric API in your `mods` folder.
+3. To change the settings, also add Mod Menu and Cloth Config. The settings are in Mods > PvP Tweaks.
 
 Can't find the `mods` folder? In the Minecraft Launcher, open Installations and click the folder icon next to your version. If there is no `mods` folder yet, make one.
 
 ## Good to know
-- **Remove the original Combat Hitboxes** if you have it. Our changed copy is built in, and the game won't start with both.
 - **Hitboxes** show when you press F3+B.
 - **Server rules:** some servers don't allow hitbox mods, so check before you play there.
-- **Using MasEffects?** It needs Cloth Config too, or the game crashes when it starts.
 
 Want your trims, ores and particles to glow? Try [Photon Addons](https://github.com/turt1s/photon-addons), our shader. The two work together.
 
