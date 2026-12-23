@@ -1,217 +1,142 @@
 package me.sootysplash.box;
 
+import me.shedaniel.clothconfig2.api.AbstractConfigListEntry;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
+import me.shedaniel.clothconfig2.impl.builders.SubCategoryBuilder;
 import net.minecraft.network.chat.Component;
-import java.awt.*;
 
-/** The Combat Hitboxes settings, added as tabs to the combined PvP Tweaks screen. */
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.function.Consumer;
+
+/** The Combat Hitboxes settings: one tab of the PvP Tweaks screen, in four foldable groups. */
 public final class HitboxSettings {
     private HitboxSettings() {}
 
-    private static void addCategory(ConfigCategory cat, ConfigEntryBuilder b, String name, boolean on, int color,
-                                    boolean defOn, int defColor,
-                                    java.util.function.Consumer<Boolean> saveOn, java.util.function.Consumer<Integer> saveColor) {
-        cat.addEntry(b.startBooleanToggle(Component.nullToEmpty(name), on)
-                .setDefaultValue(defOn)
-                .setTooltip(Component.nullToEmpty("Colour " + name.toLowerCase() + " hitboxes"))
-                .setSaveConsumer(saveOn)
-                .build());
-        cat.addEntry(b.startAlphaColorField(Component.nullToEmpty(name + " Color"), color)
-                .setDefaultValue(defColor)
-                .setSaveConsumer(saveColor)
-                .build());
+    private static Component t(String s) { return Component.literal(s); }
+
+    private static AbstractConfigListEntry<?> toggle(ConfigEntryBuilder b, String name, boolean value, boolean def,
+                                                     Consumer<Boolean> save, String... tooltip) {
+        return b.startBooleanToggle(t(name), value).setDefaultValue(def).setTooltip(lines(tooltip)).setSaveConsumer(save).build();
     }
 
-    public static void addTo(ConfigBuilder builder, ConfigEntryBuilder cfgent) {
+    private static AbstractConfigListEntry<?> color(ConfigEntryBuilder b, String name, int value, int def,
+                                                    Consumer<Integer> save, String... tooltip) {
+        return b.startAlphaColorField(t(name), value).setDefaultValue(def).setTooltip(lines(tooltip)).setSaveConsumer(save).build();
+    }
+
+    private static Component[] lines(String... s) {
+        Component[] out = new Component[s.length];
+        for (int i = 0; i < s.length; i++) out[i] = t(s[i]);
+        return out;
+    }
+
+    private static SubCategoryBuilder group(ConfigEntryBuilder b, String name, String tooltip) {
+        return b.startSubCategory(t(name)).setTooltip(t(tooltip));
+    }
+
+    /** Not a hitbox setting, so it sits on the Chat & Fixes tab. */
+    public static AbstractConfigListEntry<?> hideStuckArrows(ConfigEntryBuilder b) {
         Config config = Config.getInstance();
-            ConfigCategory behavior = builder.getOrCreateCategory(Component.nullToEmpty("Hitboxes"));
+        return toggle(b, "Hide Arrows Stuck In Players", config.hideArrow, false, v -> config.hideArrow = v,
+                "Arrows and bee stingers no longer stick out of players");
+    }
 
+    public static void addTo(ConfigBuilder builder, ConfigEntryBuilder b) {
+        Config config = Config.getInstance();
+        ConfigCategory tab = builder.getOrCreateCategory(t("Hitboxes"));
 
-            behavior.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Custom Hitboxes Enabled"), config.enabled)
-                    .setDefaultValue(true)
-                    .setTooltip(Component.nullToEmpty("Use these hitbox settings when hitboxes are shown (F3+B)"))
-                    .setSaveConsumer(newValue -> config.enabled = newValue)
-                    .build());
+        tab.addEntry(toggle(b, "Custom Hitboxes", config.enabled, true, v -> config.enabled = v,
+                "Use the settings below for hitboxes. Off = Minecraft's own look.",
+                "Press F3 + B in game to show or hide hitboxes."));
 
+        // ---------- what is drawn ----------
+        SubCategoryBuilder show = group(b, "What To Show", "Which lines are drawn, and which entities get a hitbox").setExpanded(true);
+        show.add(toggle(b, "Eye Height Line", config.renderEyeHeight, true, v -> config.renderEyeHeight = v,
+                "The line around the box at the entity's eye height"));
+        show.add(toggle(b, "Look Direction", config.renderLookDir, true, v -> config.renderLookDir = v,
+                "Shows which way the entity is looking"));
+        show.add(toggle(b, "Look Direction As Plain Line", config.lineLookDir, true, v -> config.lineLookDir = v,
+                "On: a simple line. Off: Minecraft's newer arrow."));
+        show.add(toggle(b, "Hide On Dropped Items", config.hideItems, false, v -> config.hideItems = v,
+                "No hitboxes on items lying on the ground"));
+        show.add(toggle(b, "Hide On Fireworks", config.hideFireworks, false, v -> config.hideFireworks = v,
+                "No hitboxes on firework rockets"));
+        show.add(toggle(b, "Hide On Things Attached To You", config.hideAttachedToSelf, true, v -> config.hideAttachedToSelf = v,
+                "Skips entities riding you or sitting exactly where you are.",
+                "Some servers do this, and it shows up as a flickering line."));
+        tab.addEntry(show.build());
 
-            behavior.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Render Eye Height"), config.renderEyeHeight)
-                    .setDefaultValue(true)
-                    .setTooltip(Component.nullToEmpty("Render the red line at the entity's eye height"))
-                    .setSaveConsumer(newValue -> config.renderEyeHeight = newValue)
-                    .build());
+        // ---------- colours ----------
+        SubCategoryBuilder colors = group(b, "Colors", "Colors of the box and its lines");
+        colors.add(color(b, "Box", config.hitBoxColor, Color.WHITE.getRGB(), v -> config.hitBoxColor = v,
+                "The normal hitbox color"));
+        colors.add(color(b, "Eye Height Line", config.eyeColor, Color.RED.getRGB(), v -> config.eyeColor = v));
+        colors.add(color(b, "Look Direction", config.lookColor, Color.BLUE.getRGB(), v -> config.lookColor = v));
+        colors.add(toggle(b, "Recolor Your Target", config.changeTargetColor, true, v -> config.changeTargetColor = v,
+                "The entity under your crosshair gets its own color"));
+        colors.add(color(b, "Target Color", config.targetBoxColor, Color.RED.getRGB(), v -> config.targetBoxColor = v,
+                "Used when Recolor Your Target is on"));
+        colors.add(toggle(b, "Recolor When Hurt", config.hitBoxHurt, false, v -> config.hitBoxHurt = v,
+                "Entities get their own color for a moment after taking damage"));
+        colors.add(color(b, "Hurt Color", config.hurtBoxColor, Color.MAGENTA.getRGB(), v -> config.hurtBoxColor = v,
+                "Used when Recolor When Hurt is on"));
+        tab.addEntry(colors.build());
 
+        // ---------- colours by entity ----------
+        SubCategoryBuilder ent = group(b, "Colors By Entity", "Different colors for players, mobs, projectiles, or anything you list");
+        ent.add(toggle(b, "Use Colors By Entity", config.entityColorsEnabled, true, v -> config.entityColorsEnabled = v,
+                "Turns this whole group on or off. Target and hurt colors still win."));
+        ent.add(b.startStrList(t("Your List"), config.customEntityColors)
+                .setDefaultValue(Config.defaultCustomColors())
+                .setExpanded(true)
+                .setTooltip(lines("One per line: an entity id or player:Name, then = and a color code.",
+                        "minecraft:end_crystal=#FF55FF",
+                        "player:Notch=#00FF00",
+                        "Your list wins over the groups below."))
+                .setSaveConsumer(v -> config.customEntityColors = new ArrayList<>(v))
+                .build());
+        ent.add(toggle(b, "Only Show Hitboxes From Your List", config.onlyListedEntities, false, v -> config.onlyListedEntities = v,
+                "Everything not in Your List gets no hitbox at all"));
+        entityGroup(ent, b, "Players", config.playerColorEnabled, config.playerColor, 0xFF55FFFF,
+                v -> config.playerColorEnabled = v, v -> config.playerColor = v);
+        entityGroup(ent, b, "Hostile Mobs", config.hostileColorEnabled, config.hostileColor, 0xFFAA55FF,
+                v -> config.hostileColorEnabled = v, v -> config.hostileColor = v);
+        entityGroup(ent, b, "Other Mobs", config.passiveColorEnabled, config.passiveColor, 0xFF55FF55,
+                v -> config.passiveColorEnabled = v, v -> config.passiveColor = v);
+        entityGroup(ent, b, "Projectiles", config.projectileColorEnabled, config.projectileColor, 0xFFFFFF55,
+                v -> config.projectileColorEnabled = v, v -> config.projectileColor = v);
+        entityGroup(ent, b, "Dropped Items", config.itemColorEnabled, config.itemColor, 0xFFFFFFFF,
+                v -> config.itemColorEnabled = v, v -> config.itemColor = v);
+        tab.addEntry(ent.build());
 
-            behavior.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Render Look Direction"), config.renderLookDir)
-                    .setDefaultValue(true)
-                    .setTooltip(Component.nullToEmpty("Render the blue line indicating the direction the entity is facing"))
-                    .setSaveConsumer(newValue -> config.renderLookDir = newValue)
-                    .build());
+        // ---------- lines ----------
+        SubCategoryBuilder lines = group(b, "Line Thickness & Outline", "How thick the lines are, near and far, and an optional outline");
+        lines.add(b.startFloatField(t("Thickness Up Close"), config.line1)
+                .setMin(0).setMax(25f).setDefaultValue(2.5f)
+                .setSaveConsumer(v -> config.line1 = v).build());
+        lines.add(b.startFloatField(t("Thickness Far Away"), config.line2)
+                .setMin(0).setMax(25f).setDefaultValue(2.5f)
+                .setSaveConsumer(v -> config.line2 = v).build());
+        lines.add(b.startDoubleField(t("Far Away Starts At (Blocks)"), config.distFor2)
+                .setMin(0).setMax(256).setDefaultValue(32)
+                .setTooltip(t("From this distance on, Thickness Far Away is used"))
+                .setSaveConsumer(v -> config.distFor2 = v).build());
+        lines.add(toggle(b, "Outline", config.outlineEnabled, false, v -> config.outlineEnabled = v,
+                "Draws a second, thicker line behind each line so it stands out"));
+        lines.add(color(b, "Outline Color", config.outlineColor, Color.BLACK.getRGB(), v -> config.outlineColor = v));
+        lines.add(b.startFloatField(t("Outline Thickness"), config.outlineMultiplier)
+                .setDefaultValue(2).setMin(Math.nextUp(1)).setMax(10F)
+                .setTooltip(t("Times the line thickness: 2 = twice as thick"))
+                .setSaveConsumer(v -> config.outlineMultiplier = v).build());
+        tab.addEntry(lines.build());
+    }
 
-
-            behavior.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Target HitBox Color"), config.changeTargetColor)
-                    .setDefaultValue(true)
-                    .setTooltip(Component.nullToEmpty("Target hitbox color on targets?"))
-                    .setSaveConsumer(newValue -> config.changeTargetColor = newValue)
-                    .build());
-
-
-            behavior.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("HitBox Hurt"), config.hitBoxHurt)
-                    .setDefaultValue(false)
-                    .setTooltip(Component.nullToEmpty("Hitbox hurt color when hurt?"))
-                    .setSaveConsumer(newValue -> config.hitBoxHurt = newValue)
-                    .build());
-
-            behavior.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Line Look Direction"), config.lineLookDir)
-                    .setDefaultValue(true)
-                    .setTooltip(Component.nullToEmpty("Instead of the new arrow, draw the entity's look direction as a line"))
-                    .setSaveConsumer(newValue -> config.lineLookDir = newValue)
-                    .build());
-
-            behavior.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Hide Stuck Arrows"), config.hideArrow)
-                    .setDefaultValue(false)
-                    .setTooltip(Component.nullToEmpty("Removes bee stingers and arrows visually from other players"))
-                    .setSaveConsumer(newValue -> config.hideArrow = newValue)
-                    .build());
-
-            behavior.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Skip Fireworks"), config.hideFireworks)
-                    .setDefaultValue(false)
-                    .setTooltip(Component.nullToEmpty("Skips rendering hitboxes for fireworks"))
-                    .setSaveConsumer(newValue -> config.hideFireworks = newValue)
-                    .build());
-
-            behavior.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Hide Entities Attached To You"), config.hideAttachedToSelf)
-                    .setDefaultValue(true)
-                    .setTooltip(Component.nullToEmpty("Skip hitboxes of entities riding you or sitting exactly where you are (server tricks that show up as a flickering line)"))
-                    .setSaveConsumer(newValue -> config.hideAttachedToSelf = newValue)
-                    .build());
-
-            behavior.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Skip Items"), config.hideItems)
-                    .setDefaultValue(false)
-                    .setTooltip(Component.nullToEmpty("Skips rendering hitboxes for dropped items"))
-                    .setSaveConsumer(newValue -> config.hideItems = newValue)
-                    .build());
-
-
-            ConfigCategory colors = builder.getOrCreateCategory(Component.nullToEmpty("Hitbox Colors"));
-
-
-            colors.addEntry(cfgent.startAlphaColorField(Component.nullToEmpty("Base Color"), config.hitBoxColor)
-                    .setDefaultValue(Color.WHITE.getRGB())
-                    .setTooltip(Component.nullToEmpty("The base hitbox's color"))
-                    .setSaveConsumer(newValue -> config.hitBoxColor = newValue)
-                    .build());
-
-
-            colors.addEntry(cfgent.startAlphaColorField(Component.nullToEmpty("Eye Color"), config.eyeColor)
-                    .setDefaultValue(Color.RED.getRGB())
-                    .setTooltip(Component.nullToEmpty("The hitbox eye height color"))
-                    .setSaveConsumer(newValue -> config.eyeColor = newValue)
-                    .build());
-
-
-            colors.addEntry(cfgent.startAlphaColorField(Component.nullToEmpty("Look Direction Color"), config.lookColor)
-                    .setDefaultValue(Color.BLUE.getRGB())
-                    .setTooltip(Component.nullToEmpty("The hitbox's look direction color"))
-                    .setSaveConsumer(newValue -> config.lookColor = newValue)
-                    .build());
-
-
-            colors.addEntry(cfgent.startAlphaColorField(Component.nullToEmpty("Target Color"), config.targetBoxColor)
-                    .setDefaultValue(Color.RED.getRGB())
-                    .setTooltip(Component.nullToEmpty("The hitbox color when the entity is targeted"))
-                    .setSaveConsumer(newValue -> config.targetBoxColor = newValue)
-                    .build());
-
-
-            colors.addEntry(cfgent.startAlphaColorField(Component.nullToEmpty("Hurt Color"), config.hurtBoxColor)
-                    .setDefaultValue(Color.MAGENTA.getRGB())
-                    .setTooltip(Component.nullToEmpty("The hitbox color when the entity is on hurt tick"))
-                    .setSaveConsumer(newValue -> config.hurtBoxColor = newValue)
-                    .build());
-
-
-            ConfigCategory linesWidths = builder.getOrCreateCategory(Component.nullToEmpty("Hitbox Lines"));
-
-
-            linesWidths.addEntry(cfgent.startFloatField(Component.nullToEmpty("Line Width 1"), config.line1)
-                    .setMin(0)
-                    .setMax(25f)
-                    .setDefaultValue(2.5f)
-                    .setTooltip(Component.nullToEmpty("The width of the hitbox lines"))
-                    .setSaveConsumer(newValue -> config.line1 = newValue)
-                    .build());
-
-            linesWidths.addEntry(cfgent.startDoubleField(Component.nullToEmpty("Distance for width 2"), config.distFor2)
-                    .setMin(0)
-                    .setMax(256)
-                    .setDefaultValue(32)
-                    .setTooltip(Component.nullToEmpty("The distance for Line Width 2 to be used"))
-                    .setSaveConsumer(newValue -> config.distFor2 = newValue)
-                    .build());
-
-            linesWidths.addEntry(cfgent.startFloatField(Component.nullToEmpty("Line Width 2"), config.line2)
-                    .setMin(0)
-                    .setMax(25f)
-                    .setDefaultValue(2.5f)
-                    .setTooltip(Component.nullToEmpty("The width of the hitbox lines beyond the set distance"))
-                    .setSaveConsumer(newValue -> config.line2 = newValue)
-                    .build());
-
-            ConfigCategory outline = builder.getOrCreateCategory(Component.nullToEmpty("Hitbox Lines"));
-
-            outline.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Outline Enabled"), config.outlineEnabled)
-                    .setDefaultValue(false)
-                    .setTooltip(Component.nullToEmpty("Enable hitbox outlines"))
-                    .setSaveConsumer(newValue -> config.outlineEnabled = newValue)
-                    .build());
-
-            outline.addEntry(cfgent.startAlphaColorField(Component.nullToEmpty("Outline Color"), config.outlineColor)
-                    .setDefaultValue(Color.BLACK.getRGB())
-                    .setTooltip(Component.nullToEmpty("The hitbox's outline color"))
-                    .setSaveConsumer(newValue -> config.outlineColor = newValue)
-                    .build());
-
-            outline.addEntry(cfgent.startFloatField(Component.nullToEmpty("Outline Size Multiplier"), config.outlineMultiplier)
-                    .setDefaultValue(2)
-                    .setMin(Math.nextUp(1))
-                    .setMax(10F)
-                    .setTooltip(Component.nullToEmpty("How much the hitbox's line width will be multiplied by for the outline"))
-                    .setSaveConsumer(newValue -> config.outlineMultiplier = newValue)
-                    .build());
-
-            ConfigCategory ent = builder.getOrCreateCategory(Component.nullToEmpty("Entity Colors"));
-
-            ent.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Entity Colors Enabled"), config.entityColorsEnabled)
-                    .setDefaultValue(true)
-                    .setTooltip(Component.nullToEmpty("Give hitboxes a colour based on what the entity is. Target and hurt colours still win."))
-                    .setSaveConsumer(v -> config.entityColorsEnabled = v)
-                    .build());
-
-            ent.addEntry(cfgent.startBooleanToggle(Component.nullToEmpty("Only Show Listed Entities"), config.onlyListedEntities)
-                    .setDefaultValue(false)
-                    .setTooltip(Component.nullToEmpty("Hide hitboxes of everything not in the Custom Colors list"))
-                    .setSaveConsumer(v -> config.onlyListedEntities = v)
-                    .build());
-
-            addCategory(ent, cfgent, "Players", config.playerColorEnabled, config.playerColor, false, 0xFF55FFFF,
-                    v -> config.playerColorEnabled = v, v -> config.playerColor = v);
-            addCategory(ent, cfgent, "Hostile Mobs", config.hostileColorEnabled, config.hostileColor, false, 0xFFAA55FF,
-                    v -> config.hostileColorEnabled = v, v -> config.hostileColor = v);
-            addCategory(ent, cfgent, "Other Mobs", config.passiveColorEnabled, config.passiveColor, false, 0xFF55FF55,
-                    v -> config.passiveColorEnabled = v, v -> config.passiveColor = v);
-            addCategory(ent, cfgent, "Projectiles", config.projectileColorEnabled, config.projectileColor, false, 0xFFFFFF55,
-                    v -> config.projectileColorEnabled = v, v -> config.projectileColor = v);
-            addCategory(ent, cfgent, "Dropped Items", config.itemColorEnabled, config.itemColor, false, 0xFFFFFFFF,
-                    v -> config.itemColorEnabled = v, v -> config.itemColor = v);
-
-            ent.addEntry(cfgent.startStrList(Component.nullToEmpty("Custom Colors"), config.customEntityColors)
-                    .setDefaultValue(Config.defaultCustomColors())
-                    .setExpanded(true)
-                    .setTooltip(Component.nullToEmpty("One per line: entity id or player:Name, then = and a hex colour. e.g. minecraft:end_crystal=#FF55FF or player:Notch=#00FF00. These beat the categories above."))
-                    .setSaveConsumer(v -> config.customEntityColors = new java.util.ArrayList<>(v))
-                    .build());
-
+    private static void entityGroup(SubCategoryBuilder cat, ConfigEntryBuilder b, String name, boolean on, int color, int defColor,
+                                    Consumer<Boolean> saveOn, Consumer<Integer> saveColor) {
+        cat.add(toggle(b, "Recolor " + name, on, false, saveOn, "Give " + name.toLowerCase(java.util.Locale.ROOT) + " their own hitbox color"));
+        cat.add(color(b, name + " Color", color, defColor, saveColor, "Used when Recolor " + name + " is on"));
     }
 }

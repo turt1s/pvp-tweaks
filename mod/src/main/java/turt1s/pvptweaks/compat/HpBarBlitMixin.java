@@ -1,4 +1,4 @@
-package turt1s.pvptweaks.mixin;
+package turt1s.pvptweaks.compat;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;

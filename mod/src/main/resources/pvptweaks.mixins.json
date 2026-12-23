@@ -9,18 +9,8 @@
     "GameRendererMixin",
     "ScreenEffectRendererMixin",
     "ChatComponentMixin",
-    "HpBarShadowPassMixin",
-    "HpBarBlitMixin",
-    "XpOrbGlowMixin",
-    "XpOrbStateMixin",
     "ShieldSoundMixin",
-    "ShieldBreakItemMixin",
-    "ArmorPieceSlotMixin",
-    "TrimLayerMarkerMixin",
-    "ParticleEngineMixin",
-    "SingleQuadParticleMixin",
-    "QuadParticleGroupMixin",
-    "QuadParticleRenderStateMixin"
+    "ShieldBreakItemMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

@@ -4,6 +4,6 @@
   "package": "turt1s.pvptweaks.compat",
   "plugin": "turt1s.pvptweaks.compat.CompatMixinPlugin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["WindWaveFadeMixin", "SmashFadeMixin"],
+  "client": ["WindWaveFadeMixin", "SmashFadeMixin", "HpBarShadowPassMixin", "HpBarBlitMixin"],
   "injectors": { "defaultRequire": 0 }
 }

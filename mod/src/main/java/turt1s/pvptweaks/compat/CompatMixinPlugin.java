@@ -8,13 +8,14 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import java.util.List;
 import java.util.Set;
 
-/** Only apply the MasEffects tweaks when MasEffects is installed. */
+/** Tweaks for other mods are only applied when that mod is installed and still has the class they change. */
 public class CompatMixinPlugin implements IMixinConfigPlugin {
     @Override public void onLoad(String mixinPackage) {}
     @Override public String getRefMapperConfig() { return null; }
     @Override public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.endsWith("WindWaveFadeMixin") || mixinClassName.endsWith("SmashFadeMixin")) return FabricLoader.getInstance().isModLoaded("maseffects");
-        return true;
+        String mod = mixinClassName.contains(".HpBar") ? "mobhealthbar" : "maseffects";
+        return FabricLoader.getInstance().isModLoaded(mod)
+                && getClass().getClassLoader().getResource(targetClassName.replace('.', '/') + ".class") != null;
     }
     @Override public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
     @Override public List<String> getMixins() { return null; }

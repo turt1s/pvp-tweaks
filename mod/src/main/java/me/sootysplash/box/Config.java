@@ -2,7 +2,6 @@ package me.sootysplash.box;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import me.shedaniel.autoconfig.ConfigData;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.awt.*;
